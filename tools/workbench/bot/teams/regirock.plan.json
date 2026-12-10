@@ -1,0 +1,11 @@
+{
+ "note": "From the team builder (test/niche_build.js): the win condition and which teammate is assigned to each threat.",
+ "winCon": "Regirock",
+ "jobs": {
+  "Regirock": ["Swampert", "Blissey", "Suicune"],
+  "Zapdos": ["Skarmory"],
+  "Suicune": ["Metagross"],
+  "Dugtrio": ["Registeel"],
+  "Heracross": ["Swampert"]
+ }
+}

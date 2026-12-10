@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADV Workbench __VERSION__</title>
+<style>
+  :root { --bg: #f4f1ea; --card: #fffdf8; --ink: #22201c; --muted: #77716a; --line: #e2ddd2; --accent: #2f5d8a; --warn: #a8471f; --ok: #3d7a3a;
+    --h1: #fbf1d0; --h2: #f8dc9a; --h3: #f1b277; --h4: #e0795c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1b1a18; --card: #252320; --ink: #ece7de; --muted: #a39b8f; --line: #3a3732; --accent: #8db8e3; --warn: #f0a07a; --ok: #8fd08a;
+    --h1: #3b3524; --h2: #574628; --h3: #6d4428; --h4: #7d3326; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; letter-spacing: .02em; }
+  header h1 small { font-weight: 400; color: var(--muted); }
+  header input#picker { width: 220px; }
+  .spacer { flex: 1; }
+  main { display: grid; grid-template-columns: minmax(340px, 430px) 1fr 220px; gap: 14px; padding: 14px 16px; align-items: start; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  #app { display: contents; }
+  .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  h2 { margin: 0; font-size: 20px; } h3 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .row { display: flex; gap: 8px; align-items: center; } .between { justify-content: space-between; } .mt { margin-top: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
+  .opts label { flex-direction: row; align-items: center; gap: 4px; }
+  .opts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  input, select, textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; }
+  textarea { width: 100%; resize: vertical; }
+  button { background: var(--accent); color: var(--card); border: 0; border-radius: 5px; padding: 5px 10px; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  button.x { background: transparent; color: var(--muted); padding: 0 4px; }
+  .small { font-size: 12px; } .muted { color: var(--muted); } .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); margin: 6px 0 0; padding-left: 18px; font-size: 12px; }
+  .plus { color: var(--warn); font-weight: 700; } .minus { color: var(--accent); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 3px 5px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  table.stats input { width: 56px; } table.stats select { width: 56px; }
+  @media (max-width: 600px) { table.stats { font-size: 13px; } table.stats input, table.stats select { width: 44px; } table.stats th, table.stats td { padding-left: 2px; padding-right: 2px; } }
+  .bar { position: relative; height: 16px; background: var(--bg); border-radius: 3px; min-width: 90px; }
+  .bar i { position: absolute; inset: 0 auto 0 0; background: var(--h2); border-radius: 3px; }
+  .bar span { position: relative; padding-left: 4px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .move { padding: 6px 0; border-bottom: 1px dashed var(--line); } .move input { width: 100%; margin-bottom: 3px; }
+  .cat { font-size: 11px; color: var(--muted); }
+  .type { display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 11px; font-weight: 600; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+  .t-normal{background:#9a9a7a}.t-fire{background:#e07a3c}.t-water{background:#5a86d8}.t-electric{background:#d9b326}.t-grass{background:#62a843}.t-ice{background:#79c4c4}
+  .t-fighting{background:#b33a32}.t-poison{background:#93459a}.t-ground{background:#c9a75a}.t-flying{background:#9184d6}.t-psychic{background:#e55d86}.t-bug{background:#97a632}
+  .t-rock{background:#ac973d}.t-ghost{background:#6a5891}.t-dragon{background:#6b45e8}.t-dark{background:#6b5547}.t-steel{background:#a4a4bd}
+  .mrow { margin: 3px 0; } .mlabel { display: inline-block; width: 52px; font-size: 12px; color: var(--muted); }
+  .tabs { display: flex; gap: 4px; margin: 8px 0; flex-wrap: wrap; }
+  .tab { background: transparent; color: var(--ink); border: 1px solid var(--line); } .tab.on { background: var(--accent); color: var(--card); border-color: var(--accent); }
+  .scroll { overflow: auto; max-height: calc(100vh - 230px); }
+  table.dmg td, table.dmg th { font-size: 12px; white-space: nowrap; } table.dmg td { text-align: center; }
+  table.dmg tr:first-child th { position: sticky; top: 0; background: var(--card); }
+  table.dmg .ko { color: inherit; opacity: .72; font-size: 11px; } table.dmg td.mvname { text-align: right; color: var(--muted); }
+  td.h1 { background: var(--h1); } td.h2 { background: var(--h2); } td.h3 { background: var(--h3); } td.h4 { background: var(--h4); }
+  td.na { color: var(--muted); }
+  table.speed tr.me { background: var(--h2); font-weight: 700; } table.speed tr.boost { color: var(--muted); font-style: italic; }
+  table.learn tr { cursor: pointer; } table.learn tr:hover { background: var(--bg); }
+  pre.paste { background: var(--bg); padding: 8px; border-radius: 5px; white-space: pre-wrap; margin: 6px 0; }
+  aside ul { list-style: none; padding: 0; margin: 0; } aside li { display: flex; justify-content: space-between; gap: 6px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+  aside a { color: var(--accent); text-decoration: none; overflow: hidden; text-overflow: ellipsis; }
+  dialog { border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); width: min(560px, 92vw); }
+  dialog textarea { height: 300px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  #flash { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 8px 14px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  #flash.show { opacity: .95; }
+  [hidden] { display: none !important; }
+  .modes { display: flex; gap: 4px; }
+  main.ws { grid-template-columns: minmax(300px, 380px) 1fr; }
+  @media (max-width: 1100px) { main.ws { grid-template-columns: 1fr; } }
+  .ws-step.pending { opacity: .7; }
+  table.ws-top td { vertical-align: top; font-size: 13px; } table.ws-top tr.on { background: var(--h1); }
+  table.ws-top details summary { cursor: pointer; } table.ws-top ul, ul.ws-why { margin: 4px 0; padding-left: 18px; }
+  .nowrap { white-space: nowrap; } button.small { padding: 2px 8px; font-size: 12px; }
+  .pill { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 9px; background: var(--h2); color: var(--ink); }
+  .ws-team { margin: 4px 0 8px; padding-left: 20px; }
+  footer { padding: 6px 16px 16px; color: var(--muted); font-size: 11px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ADV Workbench <small>__VERSION__<span class="lab-only"> · <span id="title-mon"></span></span></small></h1>
+  <span class="modes"><button class="tab on" data-mode="lab">Set Lab</button><button class="tab" data-mode="workshop">Team Workshop</button><button class="tab" data-mode="archetype">Archetype Builder</button></span>
+  <input id="picker" class="lab-only" list="pick" placeholder="Pick a Pokémon…" autocomplete="off">
+  <button id="btn-import" class="ghost lab-only">Import</button>
+  <button id="btn-export" class="ghost lab-only">Export</button>
+  <button id="btn-save-set" class="lab-only">Save set</button>
+  <span class="spacer"></span>
+  <button id="btn-download" class="ghost" title="Download your sets and notes as a save file">Download save file</button>
+  <button id="btn-upload" class="ghost" title="Open a save file">Open save file</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+<main id="lab-main">
+  <div id="app"></div>
+  <aside class="col">
+    <div class="card"><h3>My sets</h3><ul id="library"></ul>
+      <p class="small muted">Saved in this browser for convenience. Use "Download save file" to keep them safe.</p></div>
+  </aside>
+</main>
+<main id="workshop" class="ws" hidden></main>
+<main id="archetype" class="ws" hidden></main>
+<footer>Game data: smogon/pokemon-showdown (Gen 3). Damage: Smogon's damage calculator (@smogon/calc __SMOGON_VERSION__, MIT License, © Honko and contributors), the same engine Showdex uses. Field: __FIELD_SOURCE__.</footer>
+<datalist id="pick"></datalist><datalist id="items"></datalist><datalist id="learn"></datalist>
+<dialog id="io"><form method="dialog">
+  <h3>Showdown set(s)</h3>
+  <textarea id="io-text" placeholder="Paste one set (or a whole team) in Showdown format"></textarea>
+  <div class="row mt"><button id="io-load">Load pasted set(s)</button><button id="io-close" class="ghost">Close</button>
+  <span class="small muted">Several sets: all go to My sets, the first opens.</span></div>
+</form></dialog>
+<div id="flash"></div>
+<script>window.APP_VERSION = "__VERSION__";</script>
+<script>window.DATA = __DATA__;</script>
+<script>__FIELD__</script>
+<script>__SMOGON__</script>
+<script>__CALC__</script>
+<script>__APP__</script>
+<script>window.CALCSETS = __CALCSETS__;</script>
+<script>__VAPI__</script>
+<script>__METHOD__</script>
+<script>__WORKSHOP__</script>
+<script>__NEEDS__</script>
+<script>__JOBENGINE__</script>
+<script>__SIMSTACK__</script>
+<script>window.ARCHDATA = __ARCHDATA__;</script>
+<script>__ARCHETYPE__</script>
+</body>
+</html>

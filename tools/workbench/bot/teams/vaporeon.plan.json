@@ -1,0 +1,11 @@
+{
+ "_about": "Vaporeon balance (Niche → team, 2026-12-09, test/niche_build.js Vaporeon --styles balance): 66.4% against the field, +5.9 over Suicune in its place. Jobs from the builder's plan.",
+ "winCon": null,
+ "jobs": {
+  "Claydol": ["Skarmory"],
+  "Dugtrio": ["Swampert"],
+  "Magneton": ["Forretress"],
+  "Blissey": [],
+  "Zapdos": ["Metagross"]
+ }
+}

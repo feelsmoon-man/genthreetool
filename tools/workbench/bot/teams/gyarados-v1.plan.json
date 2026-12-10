@@ -1,0 +1,21 @@
+{
+ "note": "From the team builder (test/niche_build.js): the win condition and which teammate is assigned to each threat.",
+ "winCon": "Gyarados",
+ "jobs": {
+  "Tyranitar": [
+   "Skarmory"
+  ],
+  "Magneton": [
+   "Forretress"
+  ],
+  "Gengar": [
+   "Suicune"
+  ],
+  "Swampert": [
+   "Aerodactyl"
+  ],
+  "Blissey": [
+   "Raikou"
+  ]
+ }
+}
