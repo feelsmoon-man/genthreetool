@@ -83,8 +83,11 @@ function makePlayer(V, sim, opts = {}) {
   const bk = (x) => `${x.atk || 0},${x.def || 0},${x.spa || 0},${x.spd || 0},${x.spe || 0}`;
   let memo = new Map(); let st_winCons = null;
   const pid = new WeakMap(); let pn = 1; const sidOf = (set) => { let x = pid.get(set); if (!x) { x = pn++; pid.set(set, x); } return x; };
+  // Flail / Reversal / Endeavor depend on HP (src/sim.js dmg, 2026-12-19): their user's HP band (and Endeavor's target's) go in the key
+  const HPM = ['Flail', 'Reversal', 'Endeavor'];
+  const hpKey = (a, d) => (a.set.moves.some((m) => HPM.includes(m)) ? `|${Math.floor((48 * a.hp) / a.max)},${a.set.moves.includes('Endeavor') ? Math.round((50 * d.hp) / d.max) : ''}` : '');
   function bestHit(a, d) {
-    const mk = sidOf(a.set) + '|' + sidOf(d.set) + '|' + (a.lock || '') + '|' + (a.sub ? 1 : 0) + '|' + bk(a.boosts) + '|' + bk(d.boosts) + (a.status || '') + (d.status || '') + '|' + (sim.weather ? sim.weather() || '' : '');
+    const mk = sidOf(a.set) + '|' + sidOf(d.set) + '|' + (a.lock || '') + '|' + (a.sub ? 1 : 0) + '|' + bk(a.boosts) + '|' + bk(d.boosts) + (a.status || '') + (d.status || '') + '|' + (sim.weather ? sim.weather() || '' : '') + hpKey(a, d);
     const hit = memo.get(mk); if (hit) return hit;
     const r = bestHit0(a, d); memo.set(mk, r); return r;
   }

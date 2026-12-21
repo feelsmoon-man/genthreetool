@@ -41,6 +41,7 @@ function makeReadsPlayer(V, sim, opts = {}) {
   // opts.switchPen: added to a switch option's log-odds when predicting the opponent (real players switch about a third as
   // often as their switch options' values suggest: −1 fits the first ladder games, bot/ladder-1.md); default 0
   const SWP = opts.switchPen || 0, REP = opts.repeat || 0, EXW = opts.extraWeight == null ? 1 : opts.extraWeight;
+  const SB = opts.setupBonus || 0, SBF = opts.setupFirst || 0, SBH = opts.setupHP || 0; // see replies1
   // opts.v4: the fixes from the first ladder games (see src/player.js): no move while it can't act, Destiny Bond from a faster
   // foe costs the attacker that KOs it, leaving a perish trapper before it traps, residual damage cleared by switching,
   // switching gives a boosted foe a free turn, and the plan's assigned teammate is preferred
@@ -96,8 +97,13 @@ function makeReadsPlayer(V, sim, opts = {}) {
     // opts.repeat: added to the log-odds of the move it used last turn (real players repeat a move against the same Pokémon
     // 37% of the time, bot/ladder-1.md); default 0
     const last = st.act(j).lastMove;
+    // opts.setupBonus / setupFirst / setupHP: added to a boosting move's log-odds (real players set up about three times as
+    // often as this player's values suggest, most on a Pokémon's first turn out and at high HP: bot/setup-check.md); the
+    // first-turn part when it came in this turn or last, the HP part at 75% HP or more. Defaults 0 (fitted values are set in
+    // bot/showdown.js for real opponents).
+    const fj = st.act(j), sbon = SB || SBF || SBH ? SB + (fj.outSince != null && fj.outSince >= (st.turn || 0) - 1 ? SBF : 0) + (fj.hp / fj.max >= 0.75 ? SBH : 0) : 0;
     // a move it may have but hasn't shown (x.extra = the share of this Pokémon that show it) counts that much less likely
-    const top = all[0].v, w = all.map((x) => Math.exp((x.v - top) / TEMP + (x.type === 'switch' ? SWP : 0) + (REP && x.type === 'move' && x.move === last ? REP : 0) + (x.extra ? EXW * Math.log(x.extra) : 0))), t = w.reduce((a, b) => a + b, 0);
+    const top = all[0].v, w = all.map((x) => Math.exp((x.v - top) / TEMP + (x.type === 'switch' ? SWP : 0) + (REP && x.type === 'move' && x.move === last ? REP : 0) + (x.extra ? EXW * Math.log(x.extra) : 0) + (sbon && x.type === 'move' && BOOSTS[x.move] ? sbon : 0))), t = w.reduce((a, b) => a + b, 0);
     // the even share only goes to plausible options (rated within WIN points of its best): an opponent doesn't switch into
     // something that its own judgment says loses
     const plaus = all.filter((x) => x.v >= top - WIN).length;

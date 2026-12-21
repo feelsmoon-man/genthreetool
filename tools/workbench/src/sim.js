@@ -47,7 +47,27 @@ function makeSim(V, D) {
   // by a player trying out a weather move. Passed to the calc in the field, and applied to speed (Swift Swim / Chlorophyll) here.
   let WX = null; const weather = () => WX, setWeather = (w) => { WX = w || null; };
   const b = (p, k) => p.boosts[k] || 0;
+  // HP-based moves (2026-12-19, bot/ladder-2.md: a Kabutops at 11% after Swords Dance swept two ladder games with Flail the
+  // engine valued at ~10%). The calc sees every Pokémon at full HP, so Flail and Reversal come out at their weakest power (20).
+  // Gen 3 power from p = floor(48 × HP / max HP): 200 (p ≤ 1), 150 (≤ 4), 100 (≤ 9), 80 (≤ 16), 40 (≤ 32), 20. The damage at
+  // power 20 is scaled up by power / 20 (slightly high, a few % of max HP at the top powers: the formula's +2 gets scaled too).
+  // Endeavor: the target's HP above the user's. sim.setHpMoves(false) turns both off (the old behaviour, for comparisons).
+  const FLAIL_BP = (p) => { const x = Math.floor((48 * p.hp) / p.max); return x <= 1 ? 200 : x <= 4 ? 150 : x <= 9 ? 100 : x <= 16 ? 80 : x <= 32 ? 40 : 20; };
+  let HPMOVES = true; const setHpMoves = (on) => { HPMOVES = on !== false; };
   function dmg(att, def, mv, fieldOpts) {
+    if (HPMOVES && mv === 'Endeavor') {
+      if (types(def).includes('Ghost')) return null;
+      const x = Math.max(0, def.hp - att.hp) / def.max * 100;
+      return x > 0 ? { lo: x, hi: x, avg: x, critAvg: x } : null;
+    }
+    if (HPMOVES && (mv === 'Flail' || mv === 'Reversal')) {
+      const h = dmg0(att, def, mv, fieldOpts); if (!h) return h;
+      const k = FLAIL_BP(att) / 20; if (k === 1) return h;
+      return Object.assign({}, h, { lo: h.lo * k, hi: h.hi * k, avg: h.avg * k, critAvg: (h.critAvg != null ? h.critAvg : h.avg) * k });
+    }
+    return dmg0(att, def, mv, fieldOpts);
+  }
+  function dmg0(att, def, mv, fieldOpts) {
     const st = att.status === 'frz' ? '' : (att.status || '');
     const key = `${sid(att.set)}${att.traced ? '+' + att.traced : ''}|${sid(def.set)}${def.traced ? '+' + def.traced : ''}|${mv}|${b(att, 'atk')},${b(att, 'spa')}|${b(def, 'def')},${b(def, 'spd')}|${st}|${fieldOpts ? 1 : 0}|${WX || ''}`;
     let h = dmgCache.get(key);
@@ -359,7 +379,7 @@ function makeSim(V, D) {
     });
     return { S, turn: st.turn, sand: st.sand, rain: st.rain, sun: st.sun };
   }
-  return { battle, cloneState, maxHP, view, speed, dmg, grounded, md, BOOSTS, STATUS, HEAL, PHAZE, SELF_KO, weather, setWeather };
+  return { battle, cloneState, maxHP, view, speed, dmg, grounded, md, BOOSTS, STATUS, HEAL, PHAZE, SELF_KO, weather, setWeather, setHpMoves };
 }
 
 if (typeof module !== 'undefined') module.exports = { makeSim }; else window.makeSim = makeSim;

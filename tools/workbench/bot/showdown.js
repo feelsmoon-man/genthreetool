@@ -66,7 +66,10 @@ function makeContext(root = path.join(__dirname, '..'), opts = {}) {
   const sim = require(path.join(root, 'src/sim.js')).makeSim(V, D);
   // the player's settings for real opponents (bot/ladder-1.md): the v4 fixes, switches predicted less often, a wider spread
   // over their options, more of them kept. opts.legacy: the settings the first ladder games were played with.
-  const tuned = opts.legacy ? { v4: false } : { v4: true, switchPen: -1, repeat: 1, temp: 60, eps: 0.1, window: 40, replies: 10, mix: 0.5, extraWeight: 0.5 };
+  // setupFirst / setupHP (2026-12-19, bot/setup-check.md): real players set up ~3× as often as predicted, most on a Pokémon's
+  // first turn out and at high HP; fitted by log-likelihood on 1,228 recorded choices (−2.069 → −2.044, top-1 37.9% → 39.3%;
+  // predicted share of setup on setup turns 11.7% → 19.0%, real 23.0%)
+  const tuned = opts.legacy ? { v4: false } : { v4: true, switchPen: -1, repeat: 1, temp: 60, eps: 0.1, window: 40, replies: 10, mix: 0.5, extraWeight: 0.5, setupFirst: 1, setupHP: 0.5 };
   const po = Object.assign({ D, lead: 'smart', leadField: require(path.join(root, 'src/leads.js')).leadField(V, CALCSETS), predict: true, stayCost: true, spinIn: true, noise: opts.noise == null ? 2 : opts.noise }, tuned, opts.playerOpts || {});
   const base = require(path.join(root, 'src/player.js')).makePlayer(V, sim, po);
   // look-ahead (2026-12-09, src/player_look.js): the reads player's shortlist played out one more turn in the simulator;
